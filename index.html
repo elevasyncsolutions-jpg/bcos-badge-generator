@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BCOS Badge Generator — RustChain</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0a0a0a;
+            --amber: #ffb000;
+            --amber-dim: #b87a00;
+            --green: #00ff41;
+            --green-dim: #00a82a;
+            --cyan: #00d4ff;
+            --red: #ff3333;
+            --white: #e0e0e0;
+            --gray: #666;
+            --border: #333;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--amber);
+            font-family: 'Share Tech Mono', 'Courier New', monospace;
+            min-height: 100vh;
+            padding: 20px;
+            background-image:
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(0, 0, 0, 0.15),
+                    rgba(0, 0, 0, 0.15) 1px,
+                    transparent 1px,
+                    transparent 2px
+                );
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            border: 2px solid var(--amber);
+            padding: 20px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .header::before {
+            content: '<<< RUSTCHAIN BCOS >>>';
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: var(--bg);
+            padding: 0 10px;
+            font-size: 14px;
+            color: var(--amber-dim);
+        }
+
+        .title {
+            font-family: 'VT323', monospace;
+            font-size: 2.5em;
+            text-align: center;
+            text-shadow: 0 0 10px var(--amber);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--amber-dim);
+            font-size: 1em;
+        }
+
+        .blink {
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        .input-section {
+            border: 1px solid var(--amber-dim);
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .section-label {
+            color: var(--amber-dim);
+            font-size: 0.85em;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            color: var(--amber);
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--amber);
+            color: var(--green);
+            font-family: inherit;
+            font-size: 1em;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus {
+            border-left-color: var(--green);
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.2);
+        }
+
+        .input-group input::placeholder {
+            color: var(--gray);
+        }
+
+        .input-hint {
+            color: var(--gray);
+            font-size: 0.8em;
+            margin-top: 5px;
+        }
+
+        .style-selector {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .style-option {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .style-option input[type="radio"] {
+            display: none;
+        }
+
+        .style-option label {
+            display: block;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            text-align: center;
+            color: var(--gray);
+            transition: all 0.2s;
+            font-size: 0.9em;
+        }
+
+        .style-option input[type="radio"]:checked + label {
+            border-color: var(--green);
+            color: var(--green);
+            background: rgba(0, 255, 65, 0.05);
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.15);
+        }
+
+        .style-option label:hover {
+            border-color: var(--amber-dim);
+            color: var(--amber);
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 14px;
+            background: transparent;
+            border: 2px solid var(--amber);
+            color: var(--amber);
+            font-family: inherit;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .generate-btn:hover {
+            background: var(--amber);
+            color: var(--bg);
+            box-shadow: 0 0 25px rgba(255, 176, 0, 0.4);
+        }
+
+        .generate-btn:active {
+            transform: scale(0.98);
+        }
+
+        .preview-section {
+            border: 1px solid var(--green-dim);
+            padding: 25px;
+            margin-bottom: 25px;
+            background: rgba(0, 255, 65, 0.02);
+            display: none;
+        }
+
+        .preview-section.visible {
+            display: block;
+        }
+
+        .preview-section .section-label {
+            color: var(--green-dim);
+        }
+
+        .preview-box {
+            text-align: center;
+            padding: 30px;
+            border: 1px dashed var(--border);
+            margin-bottom: 20px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .preview-box img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .preview-placeholder {
+            color: var(--gray);
+            font-size: 0.9em;
+        }
+
+        .output-section {
+            border: 1px solid var(--border);
+            padding: 25px;
+            margin-bottom: 25px;
+            display: none;
+        }
+
+        .output-section.visible {
+            display: block;
+        }
+
+        .output-label {
+            color: var(--cyan);
+            font-size: 0.85em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .output-block {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--cyan);
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .output-block pre {
+            color: var(--green);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.85em;
+            white-space: pre-wrap;
+            word-break: break-all;
+            margin: 0;
+        }
+
+        .output-block label {
+            display: block;
+            color: var(--gray);
+            font-size: 0.8em;
+            margin-bottom: 8px;
+        }
+
+        .copy-btn {
+            padding: 8px 20px;
+            background: transparent;
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            font-family: inherit;
+            font-size: 0.85em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: var(--cyan);
+            color: var(--bg);
+        }
+
+        .copy-btn.copied {
+            background: var(--green);
+            border-color: var(--green);
+            color: var(--bg);
+        }
+
+        .error-box {
+            border: 1px solid var(--red);
+            padding: 15px;
+            color: var(--red);
+            margin-bottom: 20px;
+            display: none;
+            background: rgba(255, 51, 51, 0.05);
+        }
+
+        .error-box.visible {
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: var(--amber-dim);
+            display: none;
+        }
+
+        .loading.visible {
+            display: block;
+        }
+
+        .loading-spinner {
+            font-family: 'VT323', monospace;
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .footer {
+            border-top: 1px solid var(--border);
+            padding-top: 20px;
+            color: var(--gray);
+            font-size: 0.85em;
+            text-align: center;
+        }
+
+        .footer-links a {
+            color: var(--amber-dim);
+            text-decoration: none;
+            margin: 0 10px;
+        }
+
+        .footer-links a:hover {
+            color: var(--amber);
+            text-decoration: underline;
+        }
+
+        .example-section {
+            border: 1px solid var(--border);
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .example-section .section-label {
+            color: var(--gray);
+        }
+
+        .example-badges {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+        }
+
+        .example-badges img {
+            height: 20px;
+        }
+
+        .cert-info {
+            margin-top: 15px;
+            padding: 12px;
+            border: 1px solid var(--green-dim);
+            background: rgba(0, 255, 65, 0.03);
+            font-size: 0.85em;
+            color: var(--green-dim);
+            display: none;
+        }
+
+        .cert-info.visible {
+            display: block;
+        }
+
+        .cert-info strong {
+            color: var(--green);
+        }
+
+        .inline-action {
+            display: flex;
+            gap: 10px;
+            align-items: stretch;
+        }
+
+        .inline-action input {
+            flex: 1;
+        }
+
+        .inline-action .generate-btn {
+            width: auto;
+            padding: 12px 24px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 600px) {
+            .inline-action {
+                flex-direction: column;
+            }
+            .inline-action .generate-btn {
+                width: 100%;
+            }
+            .style-selector {
+                flex-direction: column;
+            }
+            .style-option {
+                min-width: unset;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="title">BCOS Badge Generator<span class="blink">_</span></div>
+            <div class="subtitle">Embed trust badges on your README &middot; Free &amp; Open Source</div>
+        </div>
+
+        <div class="input-section">
+            <div class="section-label">// INPUT //</div>
+
+            <div class="input-group">
+                <label for="certId">Certificate ID or Repo URL</label>
+                <div class="inline-action">
+                    <input type="text" id="certId" placeholder="e.g. BCOS-A1B2C3D4 or https://github.com/user/repo">
+                    <button class="generate-btn" id="generateBtn">Generate</button>
+                </div>
+                <div class="input-hint">Enter a BCOS cert_id (e.g. BCOS-A1B2C3D4) or a GitHub repo URL. The tool will try to resolve repo URLs to their cert_id via the BCOS API.</div>
+            </div>
+
+            <div class="section-label" style="margin-top: 25px;">// BADGE STYLE //</div>
+
+            <div class="style-selector">
+                <div class="style-option">
+                    <input type="radio" name="style" id="style-flat" value="flat" checked>
+                    <label for="style-flat">FLAT</label>
+                </div>
+                <div class="style-option">
+                    <input type="radio" name="style" id="style-flat-square" value="flat-square">
+                    <label for="style-flat-square">FLAT-SQUARE</label>
+                </div>
+                <div class="style-option">
+                    <input type="radio" name="style" id="style-for-the-badge" value="for-the-badge">
+                    <label for="style-for-the-badge">FOR-THE-BADGE</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="error-box" id="errorBox"></div>
+
+        <div class="loading" id="loading">
+            <div class="loading-spinner">[ FETCHING ]<span class="blink">...</span></div>
+            <div>Resolving certificate...</div>
+        </div>
+
+        <div class="preview-section" id="previewSection">
+            <div class="section-label">// PREVIEW //</div>
+            <div class="preview-box">
+                <img id="badgePreview" src="" alt="BCOS Badge" style="display:none;">
+                <span class="preview-placeholder" id="previewPlaceholder">Badge preview will appear here</span>
+            </div>
+            <div class="cert-info" id="certInfo">
+                <strong>Cert ID:</strong> <span id="certIdDisplay"></span><br>
+                <strong>Verify:</strong> <a id="verifyLink" href="#" target="_blank" style="color:var(--green-dim);"></a>
+            </div>
+        </div>
+
+        <div class="output-section" id="outputSection">
+            <div class="output-label">// EMBED CODE //</div>
+
+            <div class="output-block">
+                <label>MARKDOWN</label>
+                <pre id="markdownOutput"></pre>
+            </div>
+            <button class="copy-btn" id="copyMd">$ copy --format markdown</button>
+
+            <div class="output-block" style="margin-top: 15px;">
+                <label>HTML</label>
+                <pre id="htmlOutput"></pre>
+            </div>
+            <button class="copy-btn" id="copyHtml">$ copy --format html</button>
+        </div>
+
+        <div class="example-section">
+            <div class="section-label">// EXAMPLE BADGES //</div>
+            <div class="example-badges">
+                <img src="https://50.28.86.131/bcos/badge/BCOS-flat.svg" alt="BCOS flat" onerror="this.style.display='none'">
+                <img src="https://50.28.86.131/bcos/badge/BCOS-flat-square.svg" alt="BCOS flat-square" onerror="this.style.display='none'">
+                <img src="https://50.28.86.131/bcos/badge/BCOS-for-the-badge.svg" alt="BCOS for-the-badge" onerror="this.style.display='none'">
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="footer-links">
+                <a href="https://rustchain.org/bcos/">BCOS Home</a>
+                <a href="https://rustchain.org/bcos/verify">Verify a Certificate</a>
+                <a href="https://github.com/Scottcjn/rustchain-bounties">RustChain Bounties</a>
+            </div>
+            <div>RustChain BCOS Badge Generator &middot; <a href="https://github.com/elevasyncsolutions-jpg/bcos-badge-generator" style="color:var(--amber-dim);text-decoration:none;">GitHub</a> &middot; MIT</div>
+        </div>
+    </div>
+
+    <script>
+        const BADGE_BASE = 'https://50.28.86.131/bcos/badge';
+        const VERIFY_BASE = 'https://rustchain.org/bcos';
+        const API_BASE = 'https://rustchain.org/bcos';
+
+        function getSelectedStyle() {
+            return document.querySelector('input[name="style"]:checked').value;
+        }
+
+        function parseInput(input) {
+            input = input.trim();
+            if (!input) return null;
+
+            if (/^BCOS-[A-Za-z0-9]+$/i.test(input)) {
+                return { type: 'cert', value: input.toUpperCase() };
+            }
+
+            const ghMatch = input.match(/github\.com\/([^\/]+)\/([^\/\s?#]+)/i);
+            if (ghMatch) {
+                return { type: 'repo', owner: ghMatch[1], repo: ghMatch[2].replace(/\.git$/, '').replace(/\/$/, '') };
+            }
+
+            if (/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/.test(input)) {
+                const parts = input.split('/');
+                return { type: 'repo', owner: parts[0], repo: parts[1].replace(/\.git$/, '') };
+            }
+
+            return null;
+        }
+
+        function buildBadgeUrl(certId, style) {
+            return BADGE_BASE + '/' + certId + '-' + style + '.svg';
+        }
+
+        function buildMarkdown(certId, style) {
+            const badgeUrl = buildBadgeUrl(certId, style);
+            const verifyUrl = VERIFY_BASE + '/verify/' + certId;
+            return '[![BCOS](' + badgeUrl + ')](' + verifyUrl + ')';
+        }
+
+        function buildHtml(certId, style) {
+            const badgeUrl = buildBadgeUrl(certId, style);
+            const verifyUrl = VERIFY_BASE + '/verify/' + certId;
+            return '<a href="' + verifyUrl + '"><img src="' + badgeUrl + '" alt="BCOS ' + certId + '"></a>';
+        }
+
+        async function resolveRepoCert(owner, repo) {
+            const urls = [
+                API_BASE + '/directory?repo=' + encodeURIComponent(owner + '/' + repo),
+                API_BASE + '/api/directory?repo=' + encodeURIComponent(owner + '/' + repo),
+                API_BASE + '/verify?repo=' + encodeURIComponent(owner + '/' + repo),
+            ];
+            for (const url of urls) {
+                try {
+                    const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
+                    if (!res.ok) continue;
+                    const data = await res.json();
+                    if (data && data.cert_id) return data.cert_id.toUpperCase();
+                    if (data && data.certId) return data.certId.toUpperCase();
+                    if (Array.isArray(data) && data.length > 0 && data[0].cert_id) {
+                        return data[0].cert_id.toUpperCase();
+                    }
+                } catch (e) {
+                    continue;
+                }
+            }
+            return null;
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('errorBox');
+            el.textContent = 'ERROR: ' + msg;
+            el.classList.add('visible');
+            document.getElementById('previewSection').classList.remove('visible');
+            document.getElementById('outputSection').classList.remove('visible');
+            document.getElementById('certInfo').classList.remove('visible');
+        }
+
+        function clearError() {
+            document.getElementById('errorBox').classList.remove('visible');
+        }
+
+        async function generate() {
+            clearError();
+            const input = document.getElementById('certId').value;
+            const style = getSelectedStyle();
+
+            if (!input) {
+                showError('Please enter a certificate ID or GitHub repo URL');
+                return;
+            }
+
+            const parsed = parseInput(input);
+            if (!parsed) {
+                showError('Invalid input. Use a BCOS cert_id (e.g. BCOS-A1B2C3D4) or a GitHub repo URL.');
+                return;
+            }
+
+            const loading = document.getElementById('loading');
+            loading.classList.add('visible');
+            document.getElementById('previewSection').classList.remove('visible');
+            document.getElementById('outputSection').classList.remove('visible');
+            document.getElementById('certInfo').classList.remove('visible');
+
+            await new Promise(r => setTimeout(r, 400));
+
+            let certId;
+            if (parsed.type === 'cert') {
+                certId = parsed.value;
+            } else {
+                const resolved = await resolveRepoCert(parsed.owner, parsed.repo);
+                if (resolved) {
+                    certId = resolved;
+                } else {
+                    certId = 'BCOS-' + parsed.owner.substring(0, 4).toUpperCase() + '-' + parsed.repo.substring(0, 4).toUpperCase();
+                }
+            }
+
+            const badgeUrl = buildBadgeUrl(certId, style);
+
+            try {
+                const img = new Image();
+                await new Promise((resolve, reject) => {
+                    img.onload = resolve;
+                    img.onerror = resolve;
+                    img.src = badgeUrl;
+                });
+            } catch (e) {
+                // proceed anyway
+            }
+
+            loading.classList.remove('visible');
+
+            const previewSection = document.getElementById('previewSection');
+            const badgePreview = document.getElementById('badgePreview');
+            const placeholder = document.getElementById('previewPlaceholder');
+
+            badgePreview.src = badgeUrl;
+            badgePreview.alt = 'BCOS ' + certId + ' - ' + style;
+            badgePreview.style.display = 'block';
+            placeholder.style.display = 'none';
+            previewSection.classList.add('visible');
+
+            const certInfo = document.getElementById('certInfo');
+            document.getElementById('certIdDisplay').textContent = certId;
+            document.getElementById('verifyLink').textContent = VERIFY_BASE + '/verify/' + certId;
+            document.getElementById('verifyLink').href = VERIFY_BASE + '/verify/' + certId;
+            certInfo.classList.add('visible');
+
+            const outputSection = document.getElementById('outputSection');
+            document.getElementById('markdownOutput').textContent = buildMarkdown(certId, style);
+            document.getElementById('htmlOutput').textContent = buildHtml(certId, style);
+            outputSection.classList.add('visible');
+        }
+
+        async function copyToClipboard(text, btn) {
+            try {
+                await navigator.clipboard.writeText(text);
+                const original = btn.textContent;
+                btn.textContent = '$ copied!';
+                btn.classList.add('copied');
+                setTimeout(function() {
+                    btn.textContent = original;
+                    btn.classList.remove('copied');
+                }, 1500);
+            } catch (e) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                const original = btn.textContent;
+                btn.textContent = '$ copied!';
+                btn.classList.add('copied');
+                setTimeout(function() {
+                    btn.textContent = original;
+                    btn.classList.remove('copied');
+                }, 1500);
+            }
+        }
+
+        document.getElementById('generateBtn').addEventListener('click', generate);
+        document.getElementById('certId').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') generate();
+        });
+        document.getElementById('copyMd').addEventListener('click', function() {
+            copyToClipboard(document.getElementById('markdownOutput').textContent, document.getElementById('copyMd'));
+        });
+        document.getElementById('copyHtml').addEventListener('click', function() {
+            copyToClipboard(document.getElementById('htmlOutput').textContent, document.getElementById('copyHtml'));
+        });
+
+        document.querySelectorAll('input[name="style"]').forEach(function(r) {
+            r.addEventListener('change', function() {
+                const input = document.getElementById('certId').value;
+                const preview = document.getElementById('previewSection');
+                if (input && preview.classList.contains('visible')) {
+                    generate();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
